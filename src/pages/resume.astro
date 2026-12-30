@@ -42,9 +42,12 @@ import { contact, summary, skills, experience, education } from '../data/resume'
   </section>
 
   <section class="mt-10">
-    <h2 class="text-lg font-semibold text-ink">Experience</h2>
+    <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+      <h2 class="text-lg font-semibold text-ink">Experience</h2>
+      <a href="/work" class="text-sm text-accent hover:text-accent-hover">See details →</a>
+    </div>
     <div class="mt-4 space-y-8">
-      {experience.map((job) => (
+      {experience.filter((job) => job.resume !== false).map((job) => (
         <div>
           <div class="flex flex-wrap items-baseline justify-between gap-x-4">
             <p class="font-semibold text-ink">

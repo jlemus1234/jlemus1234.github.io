@@ -1,0 +1,62 @@
+---
+import type { Job } from '../data/resume';
+
+interface Props {
+  job: Job;
+}
+
+const { job } = Astro.props;
+
+// Keep highlights in order, gathered under their group heading (if any).
+const groups = new Map<string, NonNullable<Job['highlights']>>();
+for (const highlight of job.highlights ?? []) {
+  const key = highlight.group ?? '';
+  groups.set(key, [...(groups.get(key) ?? []), highlight]);
+}
+
+const List = job.numbered ? 'ol' : 'ul';
+---
+
+<li id={job.id} class="relative scroll-mt-6 pb-10 pl-7">
+  <span class="absolute top-1.5 -left-[7px] h-3 w-3 rounded-full bg-accent" aria-hidden="true"></span>
+  <h2 class="text-lg font-semibold text-ink">{job.employer}</h2>
+  <p class="text-sm text-ink-muted">
+    <span class="italic">{job.title}</span> · {job.startDate} – {job.endDate}
+  </p>
+  {job.note && (
+    <p class="mt-2 inline-block rounded-full border border-border px-3 py-0.5 text-xs text-ink-muted">
+      {job.note}
+    </p>
+  )}
+  {job.summary && <p class="mt-2 max-w-2xl text-ink-muted">{job.summary}</p>}
+
+  {[...groups].map(([group, highlights]) => (
+    <div class="mt-4">
+      {group && <h3 class="text-sm font-semibold text-ink">{group}</h3>}
+      <List class:list={['mt-1 space-y-1 pl-5 text-ink-muted', job.numbered ? 'list-decimal' : 'list-disc']}>
+        {highlights.map((highlight) => {
+          const solo = highlight.solo && (
+            <span class="ml-2 rounded-full border border-border px-2 text-xs">Solo build</span>
+          );
+          return (
+            <li>
+              {highlight.featured ? (
+                <>
+                  <span class="font-semibold text-ink">{highlight.text}</span>{solo}
+                  <p class="mt-1 mb-2 max-w-2xl text-sm">{highlight.details}</p>
+                </>
+              ) : highlight.details ? (
+                <details>
+                  <summary class="cursor-pointer hover:text-accent">{highlight.text}{solo}</summary>
+                  <p class="mt-1 mb-2 max-w-2xl text-sm">{highlight.details}</p>
+                </details>
+              ) : (
+                <>{highlight.text}{solo}</>
+              )}
+            </li>
+          );
+        })}
+      </List>
+    </div>
+  ))}
+</li>
